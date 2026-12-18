@@ -18,9 +18,11 @@ Example businesses, vacancy details, prices, locations and floors are fictional.
 
 ## Assets and services
 
+The map starts in north-up 2D. The 3D control switches to a pitched road map with extruded buildings. Satellite is imagery alone and Hybrid overlays roads and labels. The default regional imagery is limited to MapLibre zoom 13 to prevent overzooming 256px source tiles. For closer coverage the static build accepts a domain-restricted browser key in PUBLIC_MAPTILER_KEY for MapTiler Satellite v2. Verify current licensing, attribution, local imagery quality and usage limits before enabling. This value is visible in the built JavaScript. Never supply a private key.
+
 The nine compressed `imphal-*.pbf` vector tiles cover central Imphal. They are a derived database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), made from [Overture Maps Foundation buildings](https://docs.overturemaps.org/attribution/) release 2026-12-16.0, © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings. The gzip files are the downloadable machine-readable data. Serve with Content-Encoding gzip. Tile coordinates are zoom 14, x 12466–12468 and y 7024–7026.
 
-Only above-ground footprints are used. Across 103,885 distinct feature IDs, 42 had a height or floor count. The rest use illustrative 4–10 m heights and a varied colour palette derived from their IDs. These are simplified extrusions, without surveyed elevations, façade textures or accurate room positions. The layer loads on the road and hybrid maps at zoom 14 and above. Satellite alone hides extrusions.
+Only above-ground footprints are used. Across 103,885 distinct feature IDs, 42 had a height or floor count. The rest use illustrative 4–10 m heights and a varied colour palette derived from their IDs. These are simplified extrusions, without surveyed elevations, façade textures or accurate room positions. The layer loads on the road map at zoom 14 and above. Satellite alone hides extrusions.
 
 The map opens directly at [the Imphal preview](http://127.0.0.1:4173/#map). Drag, tilt, pinch or rotate to hide controls. Tap or pause to restore them. Back closes an open panel first, then prompts before returning to the globe. The site cannot control Android system-level app closing.
 

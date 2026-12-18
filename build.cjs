@@ -7,6 +7,12 @@ for (const file of [
   'earth.jpg','FONT-LICENSE.txt','globe.js','italic.woff2','map.js','market.js','style.css'
 ]) fs.copyFileSync(file, out+'/'+file)
 const lib = 'node_modules/maplibre-gl/dist/'
+// Use only a browser-safe, domain-restricted public key.
+const key=process.env.PUBLIC_MAPTILER_KEY
+if(key){
+  if(!/^[a-zA-Z0-9_-]+$/.test(key))throw Error('Invalid public imagery key format')
+  fs.writeFileSync(out+'/map.js',fs.readFileSync('map.js','utf8').replace('__PUBLIC_MAPTILER_KEY__',key))
+}
 for (const file of ['maplibre-gl.css','maplibre-gl.js']) fs.copyFileSync(lib+file,out+'/'+file)
 fs.writeFileSync(out+'/index.html',fs.readFileSync('index.html','utf8').replaceAll(lib,''))
 // Static hosts do not send the local server's Content-Encoding header.

@@ -46,14 +46,16 @@
  <small>Hybrid shows roads over satellite imagery.</small>
  <strong>Appearance</strong><div id="themes"><button>Light</button><button>Night</button><button>System</button></div>
  <label>Tilt <input id="angle" type="range" min="0" max="70"></label>
- <label><input id="buildings" type="checkbox" checked> 3D buildings</label>
- <small>Central Imphal · Approximate outlines and estimated heights. Zoom in with Road map or Hybrid selected.</small>
+ <label><input id="buildings" type="checkbox"> 3D buildings</label>
+ <small>Use 3D on the road map to see estimated building heights in central Imphal. Satellite and Hybrid show regional imagery.</small>
  <a id="street" target="_blank" rel="noopener">Google Street View ↗</a>
  <a id="sat" target="_blank" rel="noopener">Google satellite detail ↗</a>
  <small>Opens at map centre where available. Drag with the right mouse button or use two fingers to tilt and rotate.</small>
 </aside>
 <article id="detail" hidden></article>
+<a hidden id="credit" href="https://www.maptiler.com/" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="90"></a>
 <div id="query"><output id="notice" aria-live="polite"></output>
+<a id="resolution" hidden target="_blank" rel="noopener">Regional imagery · See closer in Google Maps ↗</a>
 <form id="search"><i data-icon="search"></i><input aria-label="Search map" placeholder="Find shops, jobs or rooms in Imphal…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
 <nav id="dock" aria-label="Map navigation">
  <button id="homeMap"><i data-icon="locate"></i>Imphal</button>

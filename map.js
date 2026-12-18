@@ -1,23 +1,27 @@
 const $=id=>document.getElementById(id)
 let system,theme,type='Road map'
 const dark=()=>theme==='Night'||theme==='System'&&system.matches
-const start={center:[93.936,24.808],zoom:15.4,pitch:53,bearing:-18}
+const start={center:[93.943,24.813],zoom:13.6,pitch:0,bearing:0}
+const imageryKey='__PUBLIC_MAPTILER_KEY__'
+const detailed=!imageryKey.startsWith('__')
+// 256px raster zoom 14 has the same ground scale as MapLibre zoom 13.
+const imageryLimit=detailed?18:13
 function styleMap(_,style){
  const night=dark(),sat=type!=='Road map'
  // Hide generic POIs so category searches show only matching listings.
  style.layers=style.layers.filter(l=>{
   const source=l['source-layer']
   if(source==='poi'||l.id.startsWith('poi'))return false
-  if(l.type==='fill-extrusion')return $('buildings').checked&&type!=='Satellite'
+  if(l.type==='fill-extrusion')return $('buildings').checked&&type==='Road map'
   if(!sat)return true
   return type==='Hybrid'&&(source==='transportation'||l.type==='symbol')
  })
  for(const layer of style.layers){
   const paint=layer.paint??={}
   const source=layer['source-layer']
-  if(layer.type==='background')paint['background-color']=night?'#182433':'#f9f9f7'
+  if(layer.type==='background')paint['background-color']=night?'#152640':'#fafaf8'
   if(layer.type==='fill'&&night){
-   paint['fill-color']=({water:'#102f51',landcover:'#193839',landuse:'#273342',park:'#194538',building:'#394554'})[source]||'#202d3b'
+   paint['fill-color']=({water:'#092b4f',landcover:'#163944',landuse:'#1b2d47',park:'#12514d',building:'#293d55'})[source]||'#192941'
   }else if(layer.type==='fill'&&source==='water')paint['fill-color']='#9bccf9'
   if(layer.type==='fill-extrusion'){
    paint['fill-extrusion-color']=night?'#657897':'#ebdfce'
@@ -25,33 +29,51 @@ function styleMap(_,style){
   }
   if(layer.type==='line'&&source==='transportation'&&!paint['line-pattern']){
    const casing=/case|casing|outline/.test(layer.id)
-   const main=night||sat?'#f5bb63':'#ffd377'
+   const main=night?'#86aac6':sat?'#ffda8a':'#ffd377'
    paint['line-color']=casing?(night||sat?'#223145':'#d3d6db'):
-    ['match',['get','class'],['motorway','trunk','primary'],main,['secondary','tertiary'],night?'#a48f7c':'#fff3bf',night?'#55657d':'#ffffff']
+    ['match',['get','class'],['motorway','trunk','primary'],main,['secondary','tertiary'],night?'#6986a4':'#fff3bf',night?'#405674':'#ffffff']
    if(sat)paint['line-opacity']=.75
   }
   if(layer.type==='symbol'&&layer.layout?.['text-field']){
    paint['text-color']=night||sat?'#f1f5ff':'#485462'
    paint['text-halo-color']=night||sat?'#1c2b35':'#ffffff'
    paint['text-halo-width']=1.5
+   if(layer.id.startsWith('highway-name-')||layer.id==='label_other'){
+    const area=layer.id==='label_other'
+    if(!area)layer.minzoom=layer.id.endsWith('major')?11:layer.id.endsWith('path')?14:12.5
+    Object.assign(layer.layout,{
+     'text-field':['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name'],['get','ref'],''],
+     'text-font':['Noto Sans Regular'],'text-transform':'none','text-letter-spacing':.01,
+     'text-size':['interpolate',['linear'],['zoom'],11,area?13:11,14,area?17:14,17,area?19:16],
+     'text-pitch-alignment':'viewport'
+    })
+    if(!area)layer.layout['symbol-spacing']=180
+    paint['text-halo-blur']=0
+    paint['text-halo-width']=2
+    paint['text-color']=night||sat?'#fff':area?'#182c43':'#314456'
+    paint['text-halo-color']=night?'#112039':sat?'#182631':'#ffffff'
+   }
   }
  }
- if(type!=='Satellite'&&$('buildings').checked){
+ if(!sat){
   style.sources.imphal={type:'vector',tiles:[document.location.origin+'/imphal-{x}-{y}.pbf'],
    minzoom:14,maxzoom:14,bounds:[93.91114,24.78674,93.97704,24.84656],
    attribution:'Buildings © <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>, Google Open Buildings, Microsoft, © OpenStreetMap contributors · ODbL · Heights estimated'}
   const firstLabel=style.layers.findIndex(l=>l.type==='symbol')
-  style.layers.splice(firstLabel<0?style.layers.length:firstLabel,0,{
+  const flat={id:'imphal-footprints',type:'fill',source:'imphal','source-layer':'building',minzoom:14,
+   paint:{'fill-color':night?'#344969':'#dddfe3','fill-opacity':['interpolate',['linear'],['zoom'],14,0,16,.75]}}
+  const blocks={
    id:'imphal-blocks',type:'fill-extrusion',source:'imphal','source-layer':'building',minzoom:14,
    paint:{
     'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,14.8,['get','h']],
-    'fill-extrusion-color':['match',['get','tone'],0,night?'#546776':'#e6ccab',1,night?'#495870':'#acc5ce',2,night?'#657687':'#f2e6d4',3,night?'#536282':'#d8aea0',night?'#667985':'#d1d5c7'],
+    'fill-extrusion-color':night?'#526b89':'#dce1e7',
     'fill-extrusion-opacity':.96
    }
-  })
+  }
+  style.layers.splice(firstLabel<0?style.layers.length:firstLabel,0,$('buildings').checked?blocks:flat)
  }
  if(sat){
-  style.sources.satellite={type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,
+  style.sources.satellite=detailed?{type:'raster',url:'https://api.maptiler.com/tiles/satellite-v2/tiles.json?key='+encodeURIComponent(imageryKey),tileSize:256}:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,
    attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'}
   style.layers.unshift({id:'satellite',type:'raster',source:'satellite',paint:{'raster-brightness-max':night ? .65 : 1}})
  }
@@ -60,9 +82,9 @@ function styleMap(_,style){
 
 export function createMap(onClick){
  system=matchMedia('(prefers-color-scheme: dark)')
- theme=localStorage.getItem('map-theme')||'Light'
+ theme=localStorage.getItem('map-theme')||'System'
  const map=new maplibregl.Map({container:'map',style:null,...start,maxPitch:70,attributionControl:false,
-  pixelRatio:Math.min(window.devicePixelRatio||1,1.75),maxTileCacheSize:90})
+  pixelRatio:Math.min(window.devicePixelRatio||1,3),maxTileCacheSize:90})
  map.addControl(new maplibregl.AttributionControl({compact:true}))
  function redraw(){
   document.body.classList.toggle('night',dark())
@@ -75,15 +97,31 @@ export function createMap(onClick){
  map.on('error',e=>{
   if(!e.sourceId||e.sourceId==='satellite')$('notice').textContent='Some map data is unavailable. Check your connection or switch layers.'
  })
- for(const b of $('types').children)b.onclick=()=>{
-  type=b.textContent
-  if(type==='Satellite'&&map.getZoom()>14)map.easeTo({zoom:14})
-  $('buildings').disabled=type==='Satellite'
+ let roadZoom=start.zoom
+ function switchMap(next){
+  const sat=next!=='Road map'
+  if(type==='Road map')roadZoom=map.getZoom()
+  type=next
+  map.stop()
+  map.setMaxZoom(sat?imageryLimit:21)
+  map.setMaxPitch(sat?0:70)
+  map.jumpTo({pitch:0,bearing:0,zoom:sat?Math.min(imageryLimit,map.getZoom()):roadZoom})
+  $('buildings').checked=false
+  $('angle').disabled=$('buildings').disabled=sat
+  $('resolution').hidden=!sat||detailed
+  $('credit').hidden=!sat||!detailed
   $('notice').textContent='';redraw()
  }
+ for(const b of $('types').children)b.onclick=()=>switchMap(b.textContent)
  for(const b of $('themes').children)b.onclick=()=>{theme=b.textContent;redraw()}
  system.onchange=()=>{if(theme==='System')redraw()}
- $('buildings').onchange=redraw
+ function perspective(angle){
+  if(type!=='Road map')switchMap('Road map')
+  $('buildings').checked=angle>0
+  redraw()
+  map.easeTo(angle?{pitch:angle,zoom:Math.max(15.4,map.getZoom())}:{pitch:0,bearing:0})
+ }
+ $('buildings').onchange=()=>perspective($('buildings').checked?54:0)
  $('layers').onclick=()=>{$('settings').hidden=!$('settings').hidden;$('detail').hidden=true}
  $('settings').querySelector('.close').onclick=()=>$('settings').hidden=true
  $('north').onclick=()=>map.resetNorth()
@@ -91,17 +129,25 @@ export function createMap(onClick){
  $('right').onclick=()=>map.rotateTo(map.getBearing()+30)
  $('plus').onclick=()=>map.zoomIn()
  $('minus').onclick=()=>map.zoomOut()
- $('tilt').onclick=()=>map.easeTo(map.getPitch()>30?{pitch:0}:{pitch:57,zoom:Math.max(15.4,map.getZoom())})
+ $('tilt').onclick=()=>perspective(map.getPitch()>0?0:54)
  $('angle').oninput=()=>map.setPitch(Number($('angle').value))
- $('reset').onclick=()=>{map.flyTo(start);$('detail').hidden=true}
+ map.on('pitchend',()=>{
+  const raised=map.getPitch()>0
+  if(type==='Road map'&&$('buildings').checked!==raised){
+   $('buildings').checked=raised
+   redraw()
+  }
+ })
+ $('reset').onclick=()=>{switchMap('Road map');map.flyTo(start);$('detail').hidden=true}
  function camera(){
+  $('atlas').classList.toggle('overview',map.getZoom()<14.5)
   $('angle').value=map.getPitch()
-  $('tilt').textContent=map.getPitch()>30?'2D':'3D'
+  $('tilt').textContent=map.getPitch()>0?'2D':'3D'
   $('north').firstElementChild.style.transform='rotate('+(-map.getBearing())+'deg)'
   const {lat,lng}=map.getCenter()
   const url='https://www.google.com/maps/@?api=1&map_action='
   $('street').href=url+'pano&viewpoint='+lat+','+lng
-  $('sat').href=url+'map&basemap=satellite&zoom='+Math.round(map.getZoom())+'&center='+lat+','+lng
+  $('sat').href=$('resolution').href=url+'map&basemap=satellite&zoom='+Math.max(18,Math.round(map.getZoom()))+'&center='+lat+','+lng
  }
  map.on('move',camera);camera()
  map.on('click',e=>{

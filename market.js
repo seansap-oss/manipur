@@ -110,8 +110,7 @@ function show(item){
  const box=panel()
  for(const m of markers)if(same(m.listing,item))m.getElement().classList.add('selected')
  const mobile=innerWidth<=760
- const road=$('types').children[1].getAttribute('aria-pressed')!=='true'
- map.flyTo({center:item.point,zoom:road?16.8:14,pitch:road?55:18,duration:800,offset:mobile?[0,-60]:[-85,0]})
+ map.flyTo({center:item.point,zoom:Math.min(map.getMaxZoom(),16.8),duration:800,offset:mobile?[0,-60]:[-85,0]})
  append(box,'small',item.category+' · '+(samples.includes(item)?'Sample listing':'Only on this device'))
  append(box,'h2',item.title)
  append(box,'strong',item.tag||item.category)
@@ -182,7 +181,7 @@ function render(fit=false){
  if(fit&&visible.length){
   const bounds=new maplibregl.LngLatBounds()
   visible.forEach(s=>bounds.extend(s.point))
-  map.fitBounds(bounds,{padding:{top:Math.min(145,innerHeight*.24),bottom:Math.min(105,innerHeight*.24),left:45,right:80},maxZoom:$('types').firstElementChild.getAttribute('aria-pressed')==='true'?15.5:14,duration:750})
+  map.fitBounds(bounds,{padding:{top:Math.min(180,innerHeight*.28),bottom:Math.min(160,innerHeight*.25),left:45,right:80},maxZoom:Math.min(map.getMaxZoom(),15.5),pitch:map.getPitch(),bearing:map.getBearing(),duration:750})
  }
 }
 function browse(){
