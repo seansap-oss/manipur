@@ -14,6 +14,7 @@ function append(parent,tag,text){
 let saved=JSON.parse(localStorage.getItem('manipur-demo')||'[]')
 let map,markers=[],visible=[],kind='All',group,tag,choosing=false,point
 function openMap(){
+ if($('atlas').hidden&&window.location.hash!=='#map')window.history.pushState(null,'','#map')
  $('home').hidden=true;$('atlas').hidden=false;document.body.classList.add('mapping')
  if(map){map.resize();return}
  map=createMap((coords,feature)=>{
@@ -25,15 +26,67 @@ function openMap(){
   const box=panel()
   append(box,'small','Mapped building')
   append(box,'h2',feature.properties.name||'Building in view')
+  if(feature.properties.estimated)append(box,'p','Approximate footprint · Height estimated')
   append(box,'p','No matching listings in this footprint.')
   box.append(button('List here →',()=>{newListing();finishPicking(coords)}))
  })
+ installGestures()
  render()
 }
-$('brand').onclick=()=>{
+function globe(){
+ restoreControls()
  document.body.classList.remove('mapping','entering')
  $('home').hidden=false;$('atlas').hidden=true;choosing=false;$('notice').textContent=''
+ $('settings').hidden=true;clearSelection()
 }
+let timer
+function restoreControls(){
+ clearTimeout(timer)
+ document.body.classList.remove('focus-map')
+}
+function installGestures(){
+ const hide=()=>{
+  if($('atlas').hidden||!$('settings').hidden)return
+  clearTimeout(timer)
+  document.body.classList.add('focus-map')
+ }
+ for(const event of ['dragstart','rotatestart','zoomstart','pitchstart']){
+  map.on(event,e=>{if(e.originalEvent)hide()})
+ }
+ map.on('moveend',()=>{
+  clearTimeout(timer);timer=setTimeout(restoreControls,650)
+ })
+ $('map').addEventListener('click',restoreControls,true)
+ $('map').addEventListener('pointerdown',restoreControls,true)
+ window.addEventListener('blur',restoreControls)
+}
+let leaving=false
+function exitMap(){
+ $('leave').close()
+ if(window.location.hash==='#map'){
+  leaving=true;window.history.back()
+ }else globe()
+}
+$('brand').onclick=()=>{if(!$('atlas').hidden)exitMap()}
+$('stay').onclick=()=>$('leave').close()
+$('exitMap').onclick=exitMap
+window.addEventListener('popstate',()=>{
+ if(window.location.hash==='#map'){openMap();return}
+ if(leaving||$('atlas').hidden){leaving=false;globe();return}
+ window.history.pushState(null,'','#map')
+ restoreControls()
+ const dialog=document.querySelector('dialog[open]')
+ if(dialog)dialog.close()
+ else if(!$('settings').hidden)$('settings').hidden=true
+ else if(!$('detail').hidden)clearSelection()
+ else if(choosing)$('post').click()
+ else $('leave').showModal()
+})
+$('homeMap').onclick=()=>{clearSelection();$('settings').hidden=true;$('reset').click()}
+$('categories').onclick=()=>$('menu').click()
+$('addPlace').onclick=()=>$('post').click()
+$('deals').onclick=()=>{$('settings').hidden=true;select('Offers')}
+$('viewMap').onclick=()=>$('layers').click()
 $('explore').onclick=openMap
 $('enter').onclick=$('target').onclick=()=>{
  document.body.classList.add('entering')
@@ -57,7 +110,7 @@ function show(item){
  const box=panel()
  for(const m of markers)if(same(m.listing,item))m.getElement().classList.add('selected')
  const mobile=innerWidth<=760
- const road=$('types').firstElementChild.getAttribute('aria-pressed')==='true'
+ const road=$('types').children[1].getAttribute('aria-pressed')!=='true'
  map.flyTo({center:item.point,zoom:road?16.8:14,pitch:road?55:18,duration:800,offset:mobile?[0,-60]:[-85,0]})
  append(box,'small',item.category+' · '+(samples.includes(item)?'Sample listing':'Only on this device'))
  append(box,'h2',item.title)
@@ -218,4 +271,8 @@ $('listing').onsubmit=e=>{
  }
  saved.unshift(item);persist();$('editor').close()
  openMap();select('All');show(item)
+}
+if(window.location.hash==='#map'){
+ window.history.replaceState(null,'',window.location.pathname+window.location.search)
+ openMap()
 }

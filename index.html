@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Manipur.com • Discover Manipur</title>
 <link rel="stylesheet" href="node_modules/maplibre-gl/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
@@ -46,6 +46,7 @@
  <strong>Appearance</strong><div id="themes"><button>Light</button><button>Night</button><button>System</button></div>
  <label>Tilt <input id="angle" type="range" min="0" max="70"></label>
  <label><input id="buildings" type="checkbox" checked> 3D buildings</label>
+ <small>Central Imphal · Approximate outlines and estimated heights. Zoom in with Road map or Hybrid selected.</small>
  <a id="street" target="_blank" rel="noopener">Google Street View ↗</a>
  <a id="sat" target="_blank" rel="noopener">Google satellite detail ↗</a>
  <small>Opens at map centre where available. Drag with the right mouse button or use two fingers to tilt and rotate.</small>
@@ -53,7 +54,17 @@
 <article id="detail" hidden></article>
 <div id="query"><output id="notice" aria-live="polite"></output>
 <form id="search"><i data-icon="search"></i><input aria-label="Search map" placeholder="Find shops, jobs or rooms in Imphal…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
+<nav id="dock" aria-label="Map navigation">
+ <button id="homeMap"><i data-icon="locate"></i>Imphal</button>
+ <button id="categories"><i data-icon="menu"></i>Browse</button>
+ <button id="addPlace"><i data-icon="add"></i>List</button>
+ <button id="deals"><i data-icon="Offers"></i>Offers</button>
+ <button id="viewMap"><i data-icon="layers"></i>Layers</button>
+</nav>
 </section>
+<dialog id="leave"><h2>Leave the map?</h2><p>Return to the globe or keep exploring Imphal.</p>
+ <button id="stay" class="primary">Stay on map</button> <button id="exitMap">Return to globe</button>
+</dialog>
 <dialog id="drawer">
  <button class="close" aria-label="Close categories">×</button>
  <small>IMPHAL · SAMPLE LISTINGS</small><h2>Browse categories</h2>

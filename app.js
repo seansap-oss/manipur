@@ -1,6 +1,7 @@
 import {startGlobe} from './globe.js'
 const $=id=>document.getElementById(id)
 const paths={
+ add:'M12 3v18M3 12h18',
  menu:'M3 5h18M3 12h18M3 19h18',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
  locate:'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 11v2',

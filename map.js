@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 let system,theme,type='Road map'
 const dark=()=>theme==='Night'||theme==='System'&&system.matches
-const start={center:[93.941,24.808],zoom:13.3,pitch:18,bearing:0}
+const start={center:[93.936,24.808],zoom:15.4,pitch:53,bearing:-18}
 function styleMap(_,style){
  const night=dark(),sat=type!=='Road map'
  // Hide generic POIs so category searches show only matching listings.
@@ -36,6 +36,20 @@ function styleMap(_,style){
    paint['text-halo-width']=1.5
   }
  }
+ if(type!=='Satellite'&&$('buildings').checked){
+  style.sources.imphal={type:'vector',tiles:[document.location.origin+'/imphal-{x}-{y}.pbf'],
+   minzoom:14,maxzoom:14,bounds:[93.91114,24.78674,93.97704,24.84656],
+   attribution:'Buildings © <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>, Google Open Buildings, Microsoft, © OpenStreetMap contributors · ODbL · Heights estimated'}
+  const firstLabel=style.layers.findIndex(l=>l.type==='symbol')
+  style.layers.splice(firstLabel<0?style.layers.length:firstLabel,0,{
+   id:'imphal-blocks',type:'fill-extrusion',source:'imphal','source-layer':'building',minzoom:14,
+   paint:{
+    'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,14.8,['get','h']],
+    'fill-extrusion-color':['match',['get','tone'],0,night?'#546776':'#e6ccab',1,night?'#495870':'#acc5ce',2,night?'#657687':'#f2e6d4',3,night?'#536282':'#d8aea0',night?'#667985':'#d1d5c7'],
+    'fill-extrusion-opacity':.96
+   }
+  })
+ }
  if(sat){
   style.sources.satellite={type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,
    attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'}
@@ -47,7 +61,8 @@ function styleMap(_,style){
 export function createMap(onClick){
  system=matchMedia('(prefers-color-scheme: dark)')
  theme=localStorage.getItem('map-theme')||'Light'
- const map=new maplibregl.Map({container:'map',style:null,...start,maxPitch:70,attributionControl:false})
+ const map=new maplibregl.Map({container:'map',style:null,...start,maxPitch:70,attributionControl:false,
+  pixelRatio:Math.min(window.devicePixelRatio||1,1.75),maxTileCacheSize:90})
  map.addControl(new maplibregl.AttributionControl({compact:true}))
  function redraw(){
   document.body.classList.toggle('night',dark())
@@ -62,7 +77,7 @@ export function createMap(onClick){
  })
  for(const b of $('types').children)b.onclick=()=>{
   type=b.textContent
-  if(type!=='Road map'&&map.getZoom()>14)map.easeTo({zoom:14})
+  if(type==='Satellite'&&map.getZoom()>14)map.easeTo({zoom:14})
   $('buildings').disabled=type==='Satellite'
   $('notice').textContent='';redraw()
  }
@@ -76,7 +91,7 @@ export function createMap(onClick){
  $('right').onclick=()=>map.rotateTo(map.getBearing()+30)
  $('plus').onclick=()=>map.zoomIn()
  $('minus').onclick=()=>map.zoomOut()
- $('tilt').onclick=()=>map.easeTo({pitch:map.getPitch()>30?0:57})
+ $('tilt').onclick=()=>map.easeTo(map.getPitch()>30?{pitch:0}:{pitch:57,zoom:Math.max(15.4,map.getZoom())})
  $('angle').oninput=()=>map.setPitch(Number($('angle').value))
  $('reset').onclick=()=>{map.flyTo(start);$('detail').hidden=true}
  function camera(){

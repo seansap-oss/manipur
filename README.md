@@ -18,6 +18,12 @@ Example businesses, vacancy details, prices, locations and floors are fictional.
 
 ## Assets and services
 
+The nine compressed `imphal-*.pbf` vector tiles cover central Imphal. They are a derived database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), made from [Overture Maps Foundation buildings](https://docs.overturemaps.org/attribution/) release 2026-12-16.0, © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings. The gzip files are the downloadable machine-readable data. Serve with Content-Encoding gzip. Tile coordinates are zoom 14, x 12466–12468 and y 7024–7026.
+
+Only above-ground footprints are used. Across 103,885 distinct feature IDs, 42 had a height or floor count. The rest use illustrative 4–10 m heights and a varied colour palette derived from their IDs. These are simplified extrusions, without surveyed elevations, façade textures or accurate room positions. The layer loads on the road and hybrid maps at zoom 14 and above. Satellite alone hides extrusions.
+
+The map opens directly at [the Imphal preview](http://127.0.0.1:4173/#map). Drag, tilt, pinch or rotate to hide controls. Tap or pause to restore them. Back closes an open panel first, then prompts before returning to the globe. The site cannot control Android system-level app closing.
+
 - [MapLibre GL JS](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/), OpenMapTiles and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024). [Non-commercial preview only](https://eox.at/2025/03/sentinel-2-cloudless-2024/). License or replace the satellite layer before monetization.
 - [Earth Blue Marble via three-globe](https://github.com/vasturiano/three-globe/blob/master/example/img/earth-blue-marble.jpg) and [cloud layer via three.js examples](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png).
