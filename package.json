@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --check app.js && node --check globe.js && node --check server.cjs",
+    "test": "node --check app.js && node --check globe.js && node --check server.cjs && node --check market.js && node --test checks.test.js",
     "dev": "node server.cjs",
     "start": "node server.cjs"
   },
@@ -13,5 +13,5 @@
   "dependencies": {
     "maplibre-gl": "^5.15.0"
   },
-  "private": "true"
+  "private": true
 }

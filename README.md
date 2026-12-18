@@ -6,16 +6,28 @@ Interactive classifieds prototype starting in Imphal. Run with Node.js 22+ and n
     npm test
     npm run dev
 
-Open http://127.0.0.1:4173/ in a WebGL-enabled browser. The local server listens on loopback only. Internet is required for map tiles. The test command checks JavaScript syntax.
+Open http://127.0.0.1:4173/ in a WebGL-enabled browser. The local server listens on loopback only. Internet is required for map tiles. The test command checks JavaScript syntax, directory consistency, category isolation and building footprint matching.
 
-Drag the globe, enter Manipur and search for jobs. Select the barista listing to see another listing at the same location. Select List to try a new listing. Tap the map or an existing pin to set its coordinates. Listings are stored in browser local storage only. Use fictional contact details for testing. Voice input requires browser support and permission and may use the browser vendor's speech service.
+Drag the globe and enter Manipur. Under All, select Valley Coffee to see the barista vacancy at the same address. Under Jobs, only job listings appear. Search within a filter or choose All to reset. Open the top-left menu and search for Resorts to narrow Businesses. The top strip scrolls horizontally. Gold dots indicate sample offers.
+
+Use the layer button on the right to change appearance and map type. Satellite uses regional imagery. Hybrid adds roads and labels. Street View and high-detail Google satellite imagery open externally. Zoom in on the road map and tilt to see available 3D footprints. Select a building to inspect matching listings. Geometry and height coverage vary. An overlapping business name or a nearby address alone does not establish a footprint match.
+
+Choose List to try a new listing. Tap the map or an existing pin to set its coordinates. Add a merchant URL, offer or product list to preview a small storefront. Listings are stored in browser local storage only. Use fictional contact details for testing. Voice input requires browser support and permission and may use the browser vendor's speech service.
 
 Example businesses, vacancy details, prices, locations and floors are fictional. The map uses public building data where available. It does not verify addresses, availability or floor plans. No backend, paid promotion, payments, AI agent, live weather or route planning is included. Directions open Google Maps.
 
 ## Assets and services
 
 - [MapLibre GL JS](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/), OpenMapTiles and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024). [Non-commercial preview only](https://eox.at/2025/03/sentinel-2-cloudless-2024/). License or replace the satellite layer before monetization.
 - [Earth Blue Marble via three-globe](https://github.com/vasturiano/three-globe/blob/master/example/img/earth-blue-marble.jpg) and [cloud layer via three.js examples](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png).
 - Cormorant Garamond via Fontsource, SIL Open Font License in FONT-LICENSE.txt.
 
 Before commercial launch, confirm imagery rights and hosting capacity, replace sample data, and implement account security, moderated shared storage and consent for public contact details.
+
+## Proposed rollout
+
+1. Launch a free Imphal pilot. Give each premises a stable ID, entrance, optional floor and unit. Verify merchant access, review changes and expire stale vacancies and offers. Keep building information independent of individual listings.
+2. Give merchants a storefront with tracked outbound enquiries and booking links. Test clearly labelled sponsored offers that respect the selected category. Measure unique impressions and enquiries separately.
+3. Add an account-based rewards pilot. Store campaign rules and stock on the server. Issue a random opaque claim linked to the signed-in recipient, merchant and expiry. Put only a short-lived token in the QR. Require an authorised merchant scan and atomically transition an eligible unredeemed claim to redeemed. Test simultaneous scans, expiry, refunds and audit history before adding giveaways.
+4. Add native reservations and scheduled orders only after defining acceptance, cancellation, support and refund workflows. Model the proposed 20% commission against completed orders before charging anyone. Consider consent-based delivery tracking, trip stops, traffic and weather later.

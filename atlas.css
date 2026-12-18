@@ -1,0 +1,80 @@
+/* Map workspace */
+body{--surface:#fff;--ink:#183531;--soft:#607571;--edge:#dce5e2;--hover:#edf4ee;--float:0 3px 16px #10282f21,0 1px 3px #10282f18;--bar:68px}
+body.night{--surface:#172732;--ink:#f1f7f8;--soft:#beced4;--edge:#344958;--hover:#28404e}
+#menu{display:none}
+.mapping header{background:var(--surface);color:var(--ink);height:var(--bar);padding:0 24px;gap:18px;box-shadow:0 1px 6px #122b3820}
+.mapping nav{margin-left:auto}
+.mapping #brand span,.mapping #brand svg{color:#bc832d}
+.mapping #brand:after{content:'Imphal  /  Demo';margin-left:22px;border-left:1px solid var(--edge);padding-left:20px;color:var(--soft);font:14px Arial;letter-spacing:0}
+.mapping #post{background:#15483f;color:white;border:none;font-weight:500}
+.mapping #menu{display:flex;width:38px;height:38px;border-radius:50%}
+.mapping #menu:hover,#rail button:hover,#results button:hover,#browse button:hover,#settings button:hover{background:var(--hover);color:var(--ink)}
+#atlas,#drawer{color:var(--ink)}
+#map{top:var(--bar);background:var(--hover)}
+.toolbar{left:16px;top:calc(var(--bar) + 12px);width:min(900px,calc(100% - 94px));max-width:none}
+#filters{margin:0;gap:7px;padding:4px 2px 8px}
+#filters button,#ticker,#rail,#settings,article,#search,#notice{color:var(--ink);background:var(--surface);box-shadow:var(--float);border:1px solid var(--edge);backdrop-filter:none}
+#filters button{padding:10px 15px;font-size:14px;gap:7px}
+#filters svg,#results svg{width:17px;height:17px}
+#filters button[aria-pressed=true],#settings button[aria-pressed=true]{background:#15483f;color:#fff;border-color:#15483f}
+#ticker{display:flex;align-items:center;gap:6px;border-radius:14px;width:100%;padding:4px 10px;overflow:hidden}
+#summary{color:var(--ink);font-weight:600;font-size:13px;display:block;max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none;border-right:1px solid var(--edge);padding:4px 10px 4px 2px}
+#next{font-size:24px;width:30px;color:var(--ink)}
+#results{display:flex;position:static;overflow:auto;max-width:none;gap:0;flex:1;scrollbar-width:none}
+#results button{box-shadow:none;border:none;background:none;color:var(--ink);padding:7px 11px;display:flex;width:auto;min-width:0;white-space:nowrap;flex:none;margin:0;font:13px Arial;gap:6px}
+#results button.featured svg{color:#ce8c28}
+#rail{position:absolute;right:16px;top:calc(var(--bar) + 16px);border-radius:22px;display:grid;overflow:auto;max-height:calc(100% - var(--bar) - 145px);scrollbar-width:none}
+#rail button{height:44px;width:44px;font-size:24px;border-bottom:1px solid var(--edge)}
+#rail #tilt{font-size:14px;font-weight:bold}
+#settings{position:absolute;right:72px;top:calc(var(--bar) + 16px);z-index:5;border-radius:18px;padding:18px;width:min(320px,calc(100% - 84px));font-size:14px;max-height:calc(100% - var(--bar) - 66px);overflow:auto}
+#settings h2{margin-top:0}
+#settings strong{display:block;margin-top:16px}
+#settings div{display:flex;background:var(--hover);margin:7px 0;border-radius:11px}
+#settings div button{font-size:13px;flex:1;border-radius:11px;padding:10px 2px}
+#settings small,article small,#drawer small{color:var(--soft);line-height:1.45}
+#settings a,article a{color:var(--ink);display:inline-block;margin:4px 10px 10px 0;text-decoration:underline;text-underline-offset:3px}
+#settings input{padding:0;margin:0;accent-color:#289574}
+#settings input[type=checkbox]{width:auto;display:inline}
+#query{bottom:32px}
+#search{padding:8px 12px 8px 20px;gap:10px}
+#search input::placeholder{color:var(--soft)}
+#search button:last-child{background:#15483f;color:white}
+#mic{color:var(--ink)}
+#detail{z-index:4;top:auto;bottom:110px;right:78px;max-height:calc(100% - 310px);font-size:14px}
+#detail p,#drawer p{color:var(--soft)}
+#detail ul{list-style:none;padding:0}
+#detail li{padding:9px 0;border-bottom:1px solid var(--edge)}
+.deal{padding:11px;background:#fff1ce;color:#61471e;border-radius:10px}
+.pin{background:#126455;color:white;border:2px solid white;box-shadow:0 2px 8px #001b2944;border-radius:50% 50% 50% 8px}
+.pin[data-kind=Jobs]{background:#355fbb}.pin[data-kind=Rentals]{background:#82519e}.pin[data-kind="For sale"]{background:#af4944}.pin[data-kind=Events]{background:#933866}
+.pin.promo{background:#9f5809}
+.pin.promo:before{content:'';position:absolute;right:-3px;top:-3px;background:#ffbf39;width:11px;height:11px;border:2px solid white;border-radius:50%;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #ffbf3944}}
+.pin.selected,.pin:hover{background:#ffcb65;color:#162a23;z-index:3;outline:4px solid #13544455}
+#drawer{background:var(--surface);margin:0 auto 0 0;width:min(430px,94vw);height:100dvh;max-height:none;max-width:none;padding:26px 20px;border-radius:0 20px 20px 0;border:none}
+#drawer input{border:1px solid var(--edge);background:var(--hover);border-radius:13px;padding:13px 14px;width:100%;margin:0 0 12px;position:sticky;top:0}
+#drawer input::placeholder{color:var(--soft)}
+#browse button,#browse summary{width:100%;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--edge);padding:12px 8px;text-align:left;justify-content:flex-start}
+#browse summary{font-weight:600}
+#browse summary small{display:inline-block;width:88%;font:12px Arial}
+#browse details details{margin:6px 0 6px 10px;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+#browse details details summary{font:600 23px/1.1 Valley;background:var(--hover);padding:13px}
+#browse details details button{padding:12px 15px;font-size:14px}
+#editor{color:var(--paper)}
+@media(max-width:970px){.mapping #brand:after{display:none}}
+@media(max-width:760px){
+ body{--bar:58px}
+ .mapping header{padding:0 12px;gap:6px}
+ .mapping #menu{width:30px}
+ .toolbar{left:8px;top:calc(var(--bar) + 5px);width:calc(100% - 16px)}
+ #filters{gap:5px}
+ #filters button{padding:9px 11px;font-size:13px;gap:5px}
+ #rail{top:calc(var(--bar) + 108px);right:9px;max-height:calc(100% - 279px)}
+ #rail button{height:38px;width:39px}
+ #settings{top:calc(var(--bar) + 108px);right:54px;width:min(320px,calc(100% - 64px));max-height:calc(100% - 192px)}
+ #detail{bottom:98px;right:4%;max-height:min(41dvh,calc(100% - 270px))}
+ #search{gap:6px;padding-left:13px}
+ #ticker{padding:3px 7px}
+ .pin{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){.pin.promo:before{animation:none}}

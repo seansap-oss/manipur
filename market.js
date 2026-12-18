@@ -1,0 +1,221 @@
+import {icon} from './app.js'
+import {groups,kinds,samples,supports,matches} from './catalog.js'
+import {createMap,contains} from './map.js'
+const $=id=>document.getElementById(id)
+const input=$('search').querySelector('input')
+function button(text,onclick){
+ const b=document.createElement('button')
+ b.type='button';b.textContent=text;b.onclick=onclick
+ return b
+}
+function append(parent,tag,text){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+}
+let saved=JSON.parse(localStorage.getItem('manipur-demo')||'[]')
+let map,markers=[],visible=[],kind='All',group,tag,choosing=false,point
+function openMap(){
+ $('home').hidden=true;$('atlas').hidden=false;document.body.classList.add('mapping')
+ if(map){map.resize();return}
+ map=createMap((coords,feature)=>{
+  if(choosing)return finishPicking(coords)
+  clearSelection()
+  if(!feature)return
+  const match=visible.find(s=>contains(feature.geometry,s.point))
+  if(match)return show(match)
+  const box=panel()
+  append(box,'small','Mapped building')
+  append(box,'h2',feature.properties.name||'Building in view')
+  append(box,'p','No matching listings in this footprint.')
+  box.append(button('List here →',()=>{newListing();finishPicking(coords)}))
+ })
+ render()
+}
+$('brand').onclick=()=>{
+ document.body.classList.remove('mapping','entering')
+ $('home').hidden=false;$('atlas').hidden=true;choosing=false;$('notice').textContent=''
+}
+$('explore').onclick=openMap
+$('enter').onclick=$('target').onclick=()=>{
+ document.body.classList.add('entering')
+ setTimeout(openMap,matchMedia('(prefers-reduced-motion: reduce)').matches?0:650)
+}
+function clearSelection(){
+ $('detail').hidden=true
+ for(const m of markers)m.getElement().classList.remove('selected')
+}
+function panel(){
+ clearSelection()
+ $('settings').hidden=true
+ const box=$('detail');box.hidden=false
+ const close=button('×',clearSelection);close.className='close';close.ariaLabel='Close'
+ box.replaceChildren(close);box.scrollTop=0
+ return box
+}
+const same=(a,b)=>String(a.point)===String(b.point)
+function show(item){
+ if(choosing)return finishPicking(item.point)
+ const box=panel()
+ for(const m of markers)if(same(m.listing,item))m.getElement().classList.add('selected')
+ const mobile=innerWidth<=760
+ const road=$('types').firstElementChild.getAttribute('aria-pressed')==='true'
+ map.flyTo({center:item.point,zoom:road?16.8:14,pitch:road?55:18,duration:800,offset:mobile?[0,-60]:[-85,0]})
+ append(box,'small',item.category+' · '+(samples.includes(item)?'Sample listing':'Only on this device'))
+ append(box,'h2',item.title)
+ append(box,'strong',item.tag||item.category)
+ append(box,'p',item.address)
+ append(box,'p',item.info)
+ if(item.offer)append(box,'div','Offer · '+item.offer).className='deal'
+ if(item.products){
+  const list=append(box,'ul','')
+  for(const entry of item.products.split('|').filter(Boolean))append(list,'li',entry)
+ }
+ function link(text,url){
+  const a=append(box,'a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener'
+ }
+ if(item.site?.startsWith('https://'))link('Website / booking',item.site)
+ const coords=item.point.slice().reverse().join(',')
+ link('Directions','https://www.google.com/maps/dir/?api=1&destination='+coords)
+ link('Street View','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+coords)
+ for(const other of visible){
+  if(item!==other&&same(item,other)){
+   append(box,'p','Also at this address');box.append(button(other.title+' →',()=>show(other)))
+  }
+ }
+ if(saved.includes(item))box.append(button('Remove my listing',()=>{
+  saved=saved.filter(s=>s!==item);persist();render()
+ }))
+}
+function persist(){localStorage.setItem('manipur-demo',JSON.stringify(saved))}
+function select(next,section,sub){
+ kind=next;group=section;tag=sub;input.value=''
+ $('drawer').close();render(true)
+}
+const filters=['All','Businesses','Jobs','Rentals','Offers','For sale','Events','Community']
+for(const key of filters){
+ const b=button(key,()=>select(key))
+ b.insertAdjacentHTML('afterbegin',icon(key));$('filters').append(b)
+}
+$('next').onclick=()=>{
+ const row=$('results')
+ row.scrollBy({left:row.scrollLeft+row.clientWidth>=row.scrollWidth-2?-row.scrollWidth:row.clientWidth*.8,behavior:'smooth'})
+}
+function render(fit=false){
+ clearSelection();$('results').replaceChildren();$('results').scrollLeft=0
+ for(const [i,b] of [...$('filters').children].entries()){
+  b.ariaPressed=String(filters[i]===kind)
+  if(filters[i]===kind&&fit)b.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ visible=[...saved,...samples].filter(s=>matches(s,kind,group,tag,input.value))
+ $('summary').textContent=(tag||group?.name||(kind==='All'?'Latest':kind))+' · '+visible.length+'  ⌄'
+ $('notice').textContent=visible.length?'':'No matches. Select All to reset.'
+ markers.forEach(m=>m.remove());markers=[]
+ const seen=new Set()
+ for(const item of visible){
+  const b=button(item.offer||item.title,()=>show(item))
+  b.title=item.title
+  b.insertAdjacentHTML('afterbegin',icon(item.offer?'Offers':item.category))
+  if(item.offer)b.className='featured'
+  $('results').append(b)
+  if(seen.has(String(item.point)))continue
+  seen.add(String(item.point))
+  const pin=button('',e=>{e.stopPropagation();show(item)})
+  pin.className='pin'+(item.offer?' promo':'')
+  pin.innerHTML=icon(item.category);pin.ariaLabel=item.title;pin.title=item.title
+  pin.dataset.kind=item.category
+  const marker=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat(item.point).addTo(map)
+  marker.listing=item;markers.push(marker)
+ }
+ $('next').hidden=$('results').scrollWidth<=$('results').clientWidth
+ if(fit&&visible.length){
+  const bounds=new maplibregl.LngLatBounds()
+  visible.forEach(s=>bounds.extend(s.point))
+  map.fitBounds(bounds,{padding:{top:Math.min(145,innerHeight*.24),bottom:Math.min(105,innerHeight*.24),left:45,right:80},maxZoom:$('types').firstElementChild.getAttribute('aria-pressed')==='true'?15.5:14,duration:750})
+ }
+}
+function browse(){
+ const q=$('lookup').value.toLowerCase().trim()
+ const root=$('browse');root.replaceChildren()
+ for(const key of filters){
+  const sections=groups.filter(g=>supports(g,key))
+  if(!sections.length){
+   if(!q)root.append(button(key+' →',()=>select(key)))
+   continue
+  }
+  const menu=document.createElement('details')
+  append(menu,'summary',key)
+  menu.append(button('All '+key.toLowerCase()+' →',()=>select(key)))
+  for(const g of sections){
+   const full=[key,g.sector,g.name].join(' ').toLowerCase().includes(q)
+   const tags=g.items.filter(t=>full||t.toLowerCase().includes(q))
+   if(!tags.length)continue
+   const folder=append(menu,'details','')
+   const summary=append(folder,'summary',g.name)
+   summary.prepend(Object.assign(document.createElement('small'),{textContent:g.sector}))
+   folder.append(button('Browse this category →',()=>select(key,g)))
+   for(const item of tags)folder.append(button(item,()=>select(key,g,item)))
+   folder.open=!!q||group===g&&key===kind
+  }
+  if(menu.children.length>2){
+   menu.open=!!q||key===(kind==='All'?'Businesses':kind);root.append(menu)
+  }
+ }
+ if(!root.childElementCount)append(root,'p','No categories found.')
+}
+$('menu').onclick=$('summary').onclick=()=>{
+ $('lookup').value='';browse();$('drawer').showModal()
+}
+$('lookup').oninput=browse
+$('drawer').querySelector('.close').onclick=()=>$('drawer').close()
+$('drawer').onclick=e=>{if(e.target===$('drawer')&&e.clientX>$('drawer').getBoundingClientRect().right)$('drawer').close()}
+$('search').onsubmit=e=>{e.preventDefault();render(true)}
+input.oninput=()=>{if(!input.value)render(true)}
+$('mic').onclick=()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!Speech){$('notice').textContent='Voice unavailable. Type your search instead.';return}
+ const voice=new Speech();voice.lang='en-IN'
+ voice.onstart=()=>$('notice').textContent='Listening…'
+ voice.onresult=e=>{input.value=e.results[0][0].transcript;$('search').requestSubmit()}
+ voice.onend=()=>{if($('notice').textContent==='Listening…')$('notice').textContent=''}
+ voice.onerror=()=>$('notice').textContent='Check microphone access or type a search.'
+ voice.start()
+}
+function options(id,values){$(id).replaceChildren(...values.map(v=>new Option(v,v)))}
+options('category',kinds)
+$('category').onchange=()=>{
+ const key=$('category').value
+ options('group',groups.filter(g=>supports(g,key)).map(g=>g.name))
+ $('shop').hidden=key!=='Businesses';$('group').onchange()
+}
+$('group').onchange=()=>options('tag',groups.find(g=>g.name===$('group').value).items)
+function newListing(){
+ $('listing').reset();point=null
+ $('choose').textContent='Choose location on map →'
+ $('category').value=kinds.includes(kind)?kind:'Businesses'
+ $('category').onchange()
+ if(group){$('group').value=group.name;$('group').onchange();if(tag)$('tag').value=tag}
+}
+function finishPicking(coords){
+ point=coords;choosing=false
+ $('choose').textContent=point.slice().reverse().map(n=>n.toFixed(5)).join(', ')+' · Change'
+ $('notice').textContent='';$('editor').showModal()
+}
+$('post').onclick=()=>{
+ if(!choosing)newListing()
+ choosing=false;$('notice').textContent='';$('editor').showModal()
+}
+$('editor').querySelector('.close').onclick=()=>$('editor').close()
+$('choose').onclick=()=>{
+ $('editor').close();openMap();choosing=true;clearSelection()
+ $('notice').textContent='Tap the map or a pin to set the location. Use + List to return.'
+}
+$('listing').onsubmit=e=>{
+ e.preventDefault()
+ if(!point){$('choose').click();return}
+ const item={point}
+ for(const key of ['title','category','tag','address','info','site'])item[key]=$(key).value.trim()
+ if(item.category==='Businesses'){
+  item.offer=$('offer').value.trim();item.products=$('products').value.trim().replaceAll('\n','|')
+ }
+ saved.unshift(item);persist();$('editor').close()
+ openMap();select('All');show(item)
+}

@@ -4,10 +4,12 @@
 <title>Manipur.com • Discover Manipur</title>
 <link rel="stylesheet" href="node_modules/maplibre-gl/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atlas.css">
 <script defer src="node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
-<script type="module" src="app.js"></script></head>
+<script type="module" src="market.js"></script></head>
 <body>
 <header>
+<button id="menu" aria-label="Browse categories" title="Browse categories"><i data-icon="menu"></i></button>
 <button id="brand" aria-label="Manipur home"><svg viewBox="0 0 56 40" width="51" fill="none" stroke="currentColor" stroke-width="2"><circle cx="36" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M1 33 21 6l12 17 7-7 15 17M10 33l11-15 12 15M29 28l11-4 7 9M17 34q11-6 23 0"/></svg>Manipur<span>.com</span></button>
 <nav><button id="explore"><i data-icon="map"></i>Explore map</button><button id="post"><b>＋</b> List<span> your business</span></button></nav>
 </header>
@@ -24,18 +26,51 @@
 <footer><button id="audio"><i data-icon="sound"></i>Sound off</button><button id="rotate"><i data-icon="drag"></i>Drag to rotate</button><span>24°49′ N &nbsp; 93°56′ E</span></footer>
 </main>
 <section id="atlas" hidden><div id="map"></div>
-<div class="toolbar"><div id="area">Imphal · Demo listings</div><div id="filters"></div></div>
-<div id="results"></div>
+<div class="toolbar">
+ <div id="filters" aria-label="Listing types"></div>
+ <div id="ticker"><button id="summary" title="Browse categories"></button><div id="results"></div><button id="next" aria-label="Scroll latest listings">›</button></div>
+</div>
+<div id="rail">
+ <button id="layers" title="Layers and theme" aria-label="Layers and theme"><i data-icon="layers"></i></button>
+ <button id="north" title="Reset north" aria-label="Reset north"><svg viewBox="0 0 24 24" width="28"><path fill="#dc5947" d="M12 1 6 13 12 11 18 13Z"/><path fill="#8e9999" d="M12 23 6 13 12 11 18 13Z"/></svg></button>
+ <button id="left" title="Rotate left" aria-label="Rotate left">↶</button><button id="right" title="Rotate right" aria-label="Rotate right">↷</button>
+ <button id="tilt" title="Toggle tilt">3D</button>
+ <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+ <button id="reset" title="Return to Imphal" aria-label="Return to Imphal"><i data-icon="locate"></i></button>
+</div>
+<aside id="settings" hidden>
+ <button class="close" aria-label="Close layers">×</button><h2>Map layers</h2>
+ <strong>Map type</strong>
+ <div id="types"><button>Road map</button><button>Satellite</button><button>Hybrid</button></div>
+ <small>Hybrid shows roads over satellite imagery.</small>
+ <strong>Appearance</strong><div id="themes"><button>Light</button><button>Night</button><button>System</button></div>
+ <label>Tilt <input id="angle" type="range" min="0" max="70"></label>
+ <label><input id="buildings" type="checkbox" checked> 3D buildings</label>
+ <a id="street" target="_blank" rel="noopener">Google Street View ↗</a>
+ <a id="sat" target="_blank" rel="noopener">Google satellite detail ↗</a>
+ <small>Opens at map centre where available. Drag with the right mouse button or use two fingers to tilt and rotate.</small>
+</aside>
 <article id="detail" hidden></article>
 <div id="query"><output id="notice" aria-live="polite"></output>
 <form id="search"><i data-icon="search"></i><input aria-label="Search map" placeholder="Find shops, jobs or rooms in Imphal…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
 </section>
+<dialog id="drawer">
+ <button class="close" aria-label="Close categories">×</button>
+ <small>IMPHAL · SAMPLE LISTINGS</small><h2>Browse categories</h2>
+ <input id="lookup" type="search" placeholder="Search categories or services" aria-label="Search categories">
+ <div id="browse"></div>
+</dialog>
 <dialog id="editor"><form id="listing"><button type="button" class="close" aria-label="Close">×</button><div class="kicker">Local preview</div><h2>List on the map</h2>
 <p>Try a listing on this device. It won’t be published or sent to anyone.</p>
-<label>Category<select id="category"><option>Businesses</option><option>Jobs</option><option>Rentals</option><option>For sale</option></select></label>
+<label>Listing type<select id="category"></select></label>
+<label>Category<select id="group"></select></label>
+<label>Subcategory<select id="tag"></select></label>
 <label>Business or listing title<input id="title" maxlength="60" required placeholder="e.g. Sales assistant at Hill Studio"></label>
 <label>Address and floor<input id="address" required maxlength="100" placeholder="Thangal Bazaar, 1st floor"></label>
 <button type="button" id="choose">Choose location on map →</button>
 <label>Details and contact information<textarea id="info" required maxlength="350" rows="3"></textarea></label>
+<label>Website or booking link (optional)<input id="site" type="url" placeholder="https://" pattern="https://.+" maxlength="300"></label>
+<div id="shop"><label>Offer (optional)<input id="offer" maxlength="65" placeholder="Free biscuit with coffee"></label>
+<label>Products or services (one per line)<textarea id="products" maxlength="600" placeholder="Garden room ₹2,400/night"></textarea></label></div>
 <button class="primary">Save to my map <i data-icon="arrow"></i></button></form></dialog>
 </body></html>
