@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manipur.com • Discover Manipur</title>
+<link rel="stylesheet" href="node_modules/maplibre-gl/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
+<script type="module" src="app.js"></script></head>
+<body>
+<header>
+<button id="brand" aria-label="Manipur home"><svg viewBox="0 0 56 40" width="51" fill="none" stroke="currentColor" stroke-width="2"><circle cx="36" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M1 33 21 6l12 17 7-7 15 17M10 33l11-15 12 15M29 28l11-4 7 9M17 34q11-6 23 0"/></svg>Manipur<span>.com</span></button>
+<nav><button id="explore"><i data-icon="map"></i>Explore map</button><button id="post"><b>＋</b> List<span> your business</span></button></nav>
+</header>
+<main id="home">
+<canvas id="stars"></canvas>
+<div id="world"><canvas id="earth" aria-label="Globe centred on northeast India. Drag to rotate."></canvas>
+<button id="target" aria-label="Explore Manipur"><span>Manipur</span><em></em></button></div>
+<section class="intro">
+<div class="kicker">Northeast India</div>
+<h1>Discover<br><em>Manipur</em></h1>
+<p>Explore local businesses, find jobs and discover<br class="wide"> places to call home on one interactive 3D map.</p>
+<button class="primary" id="enter">Enter Manipur <i data-icon="arrow"></i></button>
+</section>
+<footer><button id="audio"><i data-icon="sound"></i>Sound off</button><button id="rotate"><i data-icon="drag"></i>Drag to rotate</button><span>24°49′ N &nbsp; 93°56′ E</span></footer>
+</main>
+<section id="atlas" hidden><div id="map"></div>
+<div class="toolbar"><div id="area">Imphal · Demo listings</div><div id="filters"></div></div>
+<div id="results"></div>
+<article id="detail" hidden></article>
+<div id="query"><output id="notice" aria-live="polite"></output>
+<form id="search"><i data-icon="search"></i><input aria-label="Search map" placeholder="Find shops, jobs or rooms in Imphal…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
+</section>
+<dialog id="editor"><form id="listing"><button type="button" class="close" aria-label="Close">×</button><div class="kicker">Local preview</div><h2>List on the map</h2>
+<p>Try a listing on this device. It won’t be published or sent to anyone.</p>
+<label>Category<select id="category"><option>Businesses</option><option>Jobs</option><option>Rentals</option><option>For sale</option></select></label>
+<label>Business or listing title<input id="title" maxlength="60" required placeholder="e.g. Sales assistant at Hill Studio"></label>
+<label>Address and floor<input id="address" required maxlength="100" placeholder="Thangal Bazaar, 1st floor"></label>
+<button type="button" id="choose">Choose location on map →</button>
+<label>Details and contact information<textarea id="info" required maxlength="350" rows="3"></textarea></label>
+<button class="primary">Save to my map <i data-icon="arrow"></i></button></form></dialog>
+</body></html>
