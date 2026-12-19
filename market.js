@@ -227,7 +227,8 @@ function render(fit=false){
   if(filters[i]===kind&&fit)b.scrollIntoView({block:'nearest',inline:'nearest'})
  }
  $('summary').textContent=(tag||group?.name||(kind==='All'?'Latest':kind))+' · '+visible.length+'  ⌄'
- $('notice').textContent=visible.length?'':'No matches. Select All to reset.'
+ $('notice').textContent=!visible.length?'No matches. Select All to reset.':
+  connected&&!visible.some(item=>item.point)?'These ads have no map pins yet. Browse them in the strip above.':''
  markers.forEach(m=>m.remove());markers=[]
  const seen=new Set()
  for(const item of visible){
@@ -384,15 +385,15 @@ if(connected&&!picker){
  $('profile').onclick=$('me').onclick=()=>window.location.assign('/account')
  document.querySelector('#drawer small').textContent='Browse Manipur'
  document.querySelector('#feedTitle').previousElementSibling.textContent='MANIPUR · CLASSIFIEDS'
- if(!window.location.hash&&!params.has('browse'))window.location.replace('/marketplace')
+ if(!window.location.hash&&!params.has('browse')&&params.get('view')!=='map')window.location.replace('/marketplace')
  else loadAds().then(ads=>{
   inventory=ads;render()
   const ad=ads.find(s=>s.id===params.get('ad'))
   if(ad&&map)show(ad)
  }).catch(()=>{$('notice').textContent='Could not load listings. Please refresh.'})
 }
-if(window.location.hash==='#map'||window.location.hash==='#globe'){
- const isMap=window.location.hash==='#map'
+if(window.location.hash==='#map'||window.location.hash==='#globe'||params.get('view')==='map'){
+ const isMap=window.location.hash==='#map'||params.get('view')==='map'
  window.history.replaceState(null,'',window.location.pathname+window.location.search)
  if(isMap)openMap()
  else feedUI.earth()

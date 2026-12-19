@@ -3,7 +3,7 @@ export const connected=Boolean(config.url&&config.publicKey)
 export async function loadAds(){
  const rows=[]
  for(let offset=0;;offset+=500){
-  const r=await fetch(config.url+'/rest/v1/listings?status=eq.published&select=id,title,description,location,location_mode,map_lat,map_lng,price,category_id,images&order=id&limit=500&offset='+offset,{headers:{apikey:config.publicKey}})
+  const r=await fetch(config.url+'/rest/v1/listings?status=eq.published&select=id,title,description,location,location_mode,map_lat,map_lng,price,category_id,images&order=published_at.desc.nullslast,id&limit=500&offset='+offset,{headers:{apikey:config.publicKey}})
   if(!r.ok)throw Error('Could not load published ads')
   const page=await r.json();rows.push(...page)
   if(page.length<500)break

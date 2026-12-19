@@ -106,7 +106,7 @@ export function Layout({ children }) {
           </Link>
         </div>
       </header>
-      <nav className="market-links"><a href="/#map">Map view</a><a href="/?browse=1&near=1">Nearby</a><Link to="/messages">Messages</Link><Link to="/dashboard">My ads</Link><Link to="/account">Account</Link></nav>
+      <nav className="market-links"><a href="/?view=map#map">Map view</a><a href="/?browse=1&near=1">Nearby</a><Link to="/messages">Messages</Link><Link to="/dashboard">My ads</Link><Link to="/account">Account</Link></nav>
       <Ticker value={settings.ticker} />
       {searchOpen && <SearchPanel onClose={() => setSearchOpen(false)} />}
       <main>{children}</main>
