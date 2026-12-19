@@ -3,10 +3,14 @@ const { gunzipSync } = require('node:zlib')
 const out = 'dist'
 fs.mkdirSync(out, {recursive:true})
 for (const file of [
-  'app.js','atlas.css','catalog.js','clouds.png','directory.js','display.woff2','streets.js','browse.css','browse.js',
+  'app.js','atlas.css','catalog.js','clouds.png','directory.js','display.woff2','streets.js','browse.css','browse.js','location.js','live.js',
   'earth.jpg','FONT-LICENSE.txt','globe.js','italic.woff2','map.js','market.js','style.css'
 ]) fs.copyFileSync(file, out+'/'+file)
 const lib = 'node_modules/maplibre-gl/dist/'
+const url=process.env.VITE_SUPABASE_URL||''
+const publicKey=process.env.VITE_SUPABASE_PUBLISHABLE_KEY||''
+if(publicKey&&!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey))throw Error('Use a Supabase publishable key only')
+fs.writeFileSync(out+'/connection.js','export default '+JSON.stringify({url,publicKey}))
 // Use only a browser-safe, domain-restricted public key.
 const key=process.env.PUBLIC_MAPTILER_KEY
 if(key){

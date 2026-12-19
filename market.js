@@ -2,6 +2,12 @@ import {icon,loadGlobe} from './app.js'
 import {createBrowserView} from './browse.js'
 import {groups,kinds,samples,supports,matches} from './catalog.js'
 import {createMap,contains} from './map.js'
+import {connected,loadAds} from './live.js'
+import {publicPoint,requestPosition,near} from './location.js'
+const params=new URLSearchParams(window.location.search)
+const picker=params.has('picker')&&window.parent!==window
+if(picker)document.body.classList.add('picker')
+let inventory=connected?[]:samples,place='',radius=0,origin=null
 const $=id=>document.getElementById(id)
 const input=$('search').querySelector('input')
 function button(text,onclick){
@@ -31,17 +37,18 @@ function openMap(){
  $('home').hidden=true;$('atlas').hidden=false;document.body.classList.add('mapping')
  if(map){map.resize();if(fromFeed)render(true);return}
  map=createMap((coords,feature)=>{
+  if(picker)return window.parent.postMessage({type:'pick',point:coords},window.location.origin)
   if(choosing)return finishPicking(coords)
   clearSelection()
   if(!feature)return
-  const match=visible.find(s=>contains(feature.geometry,s.point))
+  const match=visible.find(s=>s.point&&!s.area&&contains(feature.geometry,s.point))
   if(match)return show(match)
   const box=panel()
   append(box,'small','Mapped building')
   append(box,'h2',feature.properties.name||'Building in view')
   if(feature.properties.estimated)append(box,'p','Approximate footprint · Height estimated')
   append(box,'p','No matching listings in this footprint.')
-  box.append(button('List here →',()=>{newListing();finishPicking(coords)}))
+  if(!connected)box.append(button('List here →',()=>{newListing();finishPicking(coords)}))
  })
  installGestures()
  render(fromFeed&&(kind!=='All'||!!subset||!!input.value))
@@ -137,12 +144,13 @@ function panel(){
 }
 const same=(a,b)=>String(a.point)===String(b.point)
 function show(item){
+ if(!item.point){if(item.id)window.location.assign('/listing/'+item.id);return}
  if(choosing)return finishPicking(item.point)
  const box=panel()
  for(const m of markers)if(same(m.listing,item))m.getElement().classList.add('selected')
  const mobile=innerWidth<=760
- map.flyTo({center:item.point,zoom:Math.min(map.getMaxZoom(),16.8),duration:800,offset:mobile?[0,-60]:[-85,0]})
- append(box,'small',item.category+' · '+(samples.includes(item)?'Sample listing':'Only on this device'))
+ map.flyTo({center:item.point,zoom:Math.min(map.getMaxZoom(),item.area?13:16.8),duration:800,offset:mobile?[0,-60]:[-85,0]})
+ append(box,'small',item.category+' · '+(item.id?'Published ad':samples.includes(item)?'Sample listing':'Only on this device'))
  append(box,'h2',item.title)
  append(box,'strong',item.tag||item.category)
  if(item.price)append(box,'p',item.price)
@@ -159,10 +167,14 @@ function show(item){
  if(item.site?.startsWith('https://'))link('Website / booking',item.site)
  if(item.phone)link('Call seller','tel:'+item.phone)
  const coords=item.point.slice().reverse().join(',')
- link('Directions','https://www.google.com/maps/dir/?api=1&destination='+coords)
- link('Street View','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+coords)
+ if(item.id)link('Questions & private chat','/listing/'+item.id)
+ if(item.area)append(box,'p','Approximate area only. Ask the seller for directions.')
+ else{
+  link('Directions','https://www.google.com/maps/dir/?api=1&destination='+coords)
+  link('Street View','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+coords)
+ }
  for(const other of visible){
-  if(item!==other&&same(item,other)){
+  if(item!==other&&!item.area&&!other.area&&same(item,other)){
    append(box,'p','Also at this address');box.append(button(other.title+' →',()=>show(other)))
   }
  }
@@ -204,7 +216,7 @@ $('next').onclick=()=>{
  row.scrollBy({left:row.scrollLeft+row.clientWidth>=row.scrollWidth-2?-row.scrollWidth:row.clientWidth*.8,behavior:'smooth'})
 }
 function render(fit=false){
- visible=[...saved,...samples].filter(s=>matches(s,kind,group,tag,input.value)&&feedUI.includes(s,subset))
+ visible=picker?[]:[...(connected?[]:saved),...inventory].filter(s=>matches(s,kind,group,tag,input.value)&&feedUI.includes(s,subset)&&near(s,place,origin,radius))
  if(!$('feed').hidden){
   feedUI.paint(visible,{kind,title:tag||group?.name||kind,query:input.value,subset,fit})
   return
@@ -224,19 +236,19 @@ function render(fit=false){
   b.insertAdjacentHTML('afterbegin',icon(item.offer?'Offers':item.category))
   if(item.offer)b.className='featured'
   $('results').append(b)
-  if(seen.has(String(item.point)))continue
+  if(!item.point||seen.has(String(item.point)))continue
   seen.add(String(item.point))
   const pin=button('',e=>{e.stopPropagation();show(item)})
-  pin.className='pin'+(item.offer?' promo':'')
+  pin.className='pin'+(item.offer?' promo':'')+(item.area?' area':'')
   pin.innerHTML=icon(item.category);pin.ariaLabel=item.title;pin.title=item.title
   pin.dataset.kind=item.category
-  const marker=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat(item.point).addTo(map)
+  const marker=new maplibregl.Marker({element:pin,anchor:item.area?'center':'bottom'}).setLngLat(item.point).addTo(map)
   marker.listing=item;markers.push(marker)
  }
  $('next').hidden=$('results').scrollWidth<=$('results').clientWidth
- if(fit&&visible.length){
+ if(fit&&markers.length){
   const bounds=new maplibregl.LngLatBounds()
-  visible.forEach(s=>bounds.extend(s.point))
+  visible.forEach(s=>{if(s.point)bounds.extend(s.point)})
   map.fitBounds(bounds,{padding:{top:Math.min(180,innerHeight*.28),bottom:Math.min(160,innerHeight*.25),left:45,right:80},maxZoom:Math.min(map.getMaxZoom(),15.5),pitch:map.getPitch(),bearing:map.getBearing(),duration:750})
  }
 }
@@ -303,11 +315,22 @@ function newListing(){
  if(group){$('group').value=group.name;$('group').onchange();if(tag)$('tag').value=tag}
 }
 function finishPicking(coords){
- point=coords;choosing=false
- $('choose').textContent=point.slice().reverse().map(n=>n.toFixed(5)).join(', ')+' · Change'
- $('notice').textContent='';$('editor').showModal()
+ point=publicPoint(coords,$('privacy').value);choosing=false
+ $('choose').textContent=($('privacy').value==='area'?'Area centre · ':'Public pin · ')+point.slice().reverse().join(', ')+' · Change'
+ $('notice').textContent='';if(!$('editor').open)$('editor').showModal()
+}
+$('privacy').onchange=()=>{point=null;$('choose').textContent='Choose location on map →'}
+$('gps').onclick=async()=>{
+ const mode=$('privacy').value
+ $('gps').disabled=true
+ try{
+  const coords=await requestPosition()
+  if($('editor').open&&mode===$('privacy').value)finishPicking(coords)
+ }catch(e){$('locHelp').textContent=e.message}
+ finally{$('gps').disabled=false}
 }
 $('post').onclick=()=>{
+ if(connected)return window.location.assign('/sell')
  if(!choosing)newListing()
  choosing=false;$('notice').textContent='';$('editor').showModal()
 }
@@ -319,7 +342,7 @@ $('choose').onclick=()=>{
 $('listing').onsubmit=e=>{
  e.preventDefault()
  if(!point){$('choose').click();return}
- const item={point}
+ const item={point:publicPoint(point,$('privacy').value),area:$('privacy').value!=='exact'}
  for(const key of ['title','category','tag','address','info','site','price','phone'])item[key]=$(key).value.trim()
  if(item.category==='Businesses'){
   item.offer=$('offer').value.trim();item.products=$('products').value.trim().replaceAll('\n','|')
@@ -335,9 +358,43 @@ const feedUI=createBrowserView({
  search:(q,mode='')=>{subset=mode;kind='All';group=tag=null;input.value=q;render(true)},
  earth:()=>{window.history.pushState(null,'','#globe');globe()}
 })
+$('nearby').onclick=$('placeFilter').onclick=()=>{
+ $('place').value=place;$('km').value=radius||''
+ $('centre').lastElementChild.disabled=$('atlas').hidden
+ if($('atlas').hidden)$('centre').value='gps'
+ $('region').showModal()
+}
+$('region').querySelector('.close').onclick=()=>$('region').close()
+function applyRegion(name,km,centre){
+ place=name;radius=km;origin=centre
+ for(const id of ['nearby','placeFilter'])$(id).classList.toggle('active',!!(place||radius))
+ $('region').close();render(true)
+}
+$('clearRadius').onclick=()=>applyRegion('',0,null)
+$('radiusForm').onsubmit=async e=>{
+ e.preventDefault()
+ const km=Number($('km').value)
+ try{
+  const centre=!km?null:$('centre').value==='map'?map.getCenter().toArray():await requestPosition()
+  if($('region').open)applyRegion($('place').value.trim(),km,centre)
+ }catch(err){$('radiusNote').textContent=err.message}
+}
+if(connected&&!picker){
+ $('toFeed').onclick=()=>window.location.assign('/marketplace')
+ $('profile').onclick=$('me').onclick=()=>window.location.assign('/account')
+ document.querySelector('#drawer small').textContent='Browse Manipur'
+ document.querySelector('#feedTitle').previousElementSibling.textContent='MANIPUR · CLASSIFIEDS'
+ if(!window.location.hash&&!params.has('browse'))window.location.replace('/marketplace')
+ else loadAds().then(ads=>{
+  inventory=ads;render()
+  const ad=ads.find(s=>s.id===params.get('ad'))
+  if(ad&&map)show(ad)
+ }).catch(()=>{$('notice').textContent='Could not load listings. Please refresh.'})
+}
 if(window.location.hash==='#map'||window.location.hash==='#globe'){
  const isMap=window.location.hash==='#map'
  window.history.replaceState(null,'',window.location.pathname+window.location.search)
  if(isMap)openMap()
  else feedUI.earth()
 }else render()
+if(params.has('near'))$('placeFilter').click()

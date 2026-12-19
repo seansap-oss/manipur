@@ -22,7 +22,7 @@
 <div id="feed">
  <div id="bulletin"><span id="news"></span><button id="newsPause" aria-label="Pause updates">Ⅱ</button></div>
  <div id="page">
-  <form hidden id="findForm"><input type="search" placeholder="Search shops, jobs, offers…" aria-label="Search classifieds"><button>Search</button></form>
+  <form hidden id="findForm"><input type="search" placeholder="Search shops, jobs, offers…" aria-label="Search classifieds"><button type="button" id="placeFilter">Location</button><button>Search</button></form>
   <section id="spotlight" aria-label="Featured offers">
    <div id="banner"></div>
    <div id="heroControls"><div id="dots"></div><button id="pause" aria-label="Pause slideshow">Ⅱ</button><button id="prevOffer" aria-label="Previous offer">‹</button><button id="nextOffer" aria-label="Next offer">›</button></div>
@@ -39,6 +39,15 @@
  </nav>
 </div>
 <dialog id="preview"></dialog>
+<dialog id="region"><form id="radiusForm">
+ <button class="close" type="button" aria-label="Close">×</button>
+ <h2>Search by location</h2>
+ <label>Area, street or city<input id="place" maxlength="100" placeholder="e.g. Thangal Bazaar"></label>
+ <label>Within kilometres<input id="km" type="number" min="0.1" max="20040" step="any" placeholder="Any distance"></label>
+ <label>Measure from<select id="centre"><option value="gps">My GPS location</option><option value="map">Map centre</option></select></label>
+ <p id="radiusNote">Distance uses the public area centre for approximate ads. GPS is used on this device.</p>
+ <button class="primary">Apply</button> <button id="clearRadius" type="button">Clear</button>
+</form></dialog>
 <main id="home" hidden>
 <canvas id="stars"></canvas>
 <div id="world"><canvas id="earth" aria-label="Globe centred on northeast India. Drag to rotate."></canvas>
@@ -82,7 +91,7 @@
 <a hidden id="credit" href="https://www.maptiler.com/" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="90"></a>
 <div id="query"><output id="notice" aria-live="polite"></output>
 <a id="resolution" hidden target="_blank" rel="noopener">Regional imagery · See closer in Google Maps ↗</a>
-<form id="search"><i data-icon="search"></i><input aria-label="Search map" placeholder="Find shops, jobs or rooms in Imphal…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
+<form id="search"><button type="button" id="nearby" aria-label="Location and radius" title="Location and radius"><i data-icon="pin"></i></button><input aria-label="Search map" placeholder="Search ads or places…" type="search"><button id="mic" type="button" aria-label="Speak your search"><i data-icon="mic"></i></button><button aria-label="Search"><i data-icon="arrow"></i></button></form></div>
 <nav id="dock" aria-label="Map navigation">
  <button id="homeMap"><i data-icon="locate"></i>Imphal</button>
  <button id="categories"><i data-icon="menu"></i>Browse</button>
@@ -106,7 +115,10 @@
 <label>Category<select id="group"></select></label>
 <label>Subcategory<select id="tag"></select></label>
 <label>Business or listing title<input id="title" maxlength="60" required placeholder="e.g. Sales assistant at Hill Studio"></label>
-<label>Address and floor<input id="address" required maxlength="100" placeholder="Thangal Bazaar, 1st floor"></label>
+<label>Public street or area<input id="address" required maxlength="100" placeholder="Thangal Bazaar"></label>
+<label>Location privacy<select id="privacy"><option value="area">Approximate area (default)</option><option value="exact">Exact public pin</option></select></label>
+<p id="locHelp">Area mode rounds your position. Leave out private addresses, building numbers and identifying details.</p>
+<button type="button" id="gps">Use my GPS</button>
 <button type="button" id="choose">Choose location on map →</button>
 <label>Details and contact information<textarea id="info" required maxlength="350" rows="3"></textarea></label>
 <label>Price or salary (optional)<input id="price" maxlength="36" placeholder="₹6,500/month"></label>

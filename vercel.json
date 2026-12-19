@@ -1,5 +1,9 @@
 {
   "framework": null,
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    {"source":"/:page(marketplace|search|saved|homes|jobs|motors|whats-on|recruiters|shops|login|reset-password|account|dashboard|sell|messages|plans|admin|categories|templates|help|privacy|terms)","destination":"/portal.html"},
+    {"source":"/:page(listing|shop|seller|recruiter|example|example-shop)/:id","destination":"/portal.html"}
+  ]
 }
