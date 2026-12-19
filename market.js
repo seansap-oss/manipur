@@ -143,6 +143,24 @@ function select(next,section,sub){
  $('drawer').close();render(true)
 }
 const filters=['All','Businesses','Jobs','Rentals','Offers','For sale','Events','Community']
+const strip=$('filters')
+strip.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+ const before=strip.scrollLeft
+ strip.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1)
+ if(before!==strip.scrollLeft)e.preventDefault()
+},{passive:false})
+let dragStart
+strip.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button===0)dragStart={x:e.clientX,left:strip.scrollLeft}
+})
+strip.addEventListener('pointermove',e=>{
+ if(!dragStart||!(e.buttons&1))return
+ const dx=e.clientX-dragStart.x
+ if(Math.abs(dx)>5&&strip.scrollWidth>strip.clientWidth)strip.setPointerCapture(e.pointerId)
+ if(strip.hasPointerCapture(e.pointerId))strip.scrollLeft=dragStart.left-dx
+})
+for(const event of ['pointerup','pointercancel','lostpointercapture'])strip.addEventListener(event,()=>{dragStart=null})
 for(const key of filters){
  const b=button(key,()=>select(key))
  b.insertAdjacentHTML('afterbegin',icon(key));$('filters').append(b)

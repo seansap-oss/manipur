@@ -17,7 +17,8 @@ body.night{--surface:#172732;--ink:#f1f7f8;--soft:#beced4;--edge:#344958;--hover
 #atlas,#drawer{color:var(--ink)}
 #map{top:var(--bar);background:var(--hover)}
 .toolbar{left:16px;top:calc(var(--bar) + 12px);width:min(900px,calc(100% - 94px));max-width:none}
-#filters{margin:0;gap:7px;padding:4px 2px 8px}
+#filters{margin:0;gap:7px;padding:4px 2px 8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pinch-zoom;user-select:none}
+#filters button{flex:0 0 auto}
 #filters button,#ticker,#rail,#settings,article,#search,#notice{color:var(--ink);background:var(--surface);box-shadow:var(--float);border:1px solid var(--edge);backdrop-filter:none}
 #filters button{padding:10px 15px;font-size:14px;gap:7px}
 #filters svg,#results svg{width:17px;height:17px}

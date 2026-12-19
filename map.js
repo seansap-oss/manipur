@@ -6,6 +6,20 @@ const imageryKey='__PUBLIC_MAPTILER_KEY__'
 const detailed=!imageryKey.startsWith('__')
 // 256px raster zoom 14 has the same ground scale as MapLibre zoom 13.
 const imageryLimit=detailed?18:13
+const streetLabel=layer=>layer.id.startsWith('highway-name-')
+function streetLayout(layer){
+ const major=layer.id.endsWith('major'),path=layer.id.endsWith('path')
+ const classes=['match',['get','class'],['motorway','trunk','primary','secondary','tertiary'],'major',
+  ['path','track','steps','footway','cycleway','bridleway'],'path',['rail','transit','aerialway','ferry'],'skip','minor']
+ layer.filter=['all',['==',['geometry-type'],'LineString'],['==',classes,major?'major':path?'path':'minor']]
+ layer.minzoom=major?10.5:path?13:12
+ Object.assign(layer.layout,{
+  visibility:$('streetNames').checked?'visible':'none',
+  'symbol-placement':'line','text-rotation-alignment':'map','text-keep-upright':true,
+  'text-max-angle':42,'text-padding':1,'symbol-spacing':major?190:135,
+  'text-size':['interpolate',['linear'],['zoom'],11,major?12:10,14,major?14:12,17,major?16:14]
+ })
+}
 function styleMap(_,style){
  const night=dark(),sat=type!=='Road map'
  // Hide generic POIs so category searches show only matching listings.
@@ -38,16 +52,15 @@ function styleMap(_,style){
    paint['text-color']=night||sat?'#f1f5ff':'#485462'
    paint['text-halo-color']=night||sat?'#1c2b35':'#ffffff'
    paint['text-halo-width']=1.5
-   if(layer.id.startsWith('highway-name-')||layer.id==='label_other'){
+   if(streetLabel(layer)||layer.id==='label_other'){
     const area=layer.id==='label_other'
-    if(!area)layer.minzoom=layer.id.endsWith('major')?11:layer.id.endsWith('path')?14:12.5
     Object.assign(layer.layout,{
      'text-field':['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name'],['get','ref'],''],
      'text-font':['Noto Sans Regular'],'text-transform':'none','text-letter-spacing':.01,
      'text-size':['interpolate',['linear'],['zoom'],11,area?13:11,14,area?17:14,17,area?19:16],
      'text-pitch-alignment':'viewport'
     })
-    if(!area)layer.layout['symbol-spacing']=180
+    if(!area)streetLayout(layer)
     paint['text-halo-blur']=0
     paint['text-halo-width']=2
     paint['text-color']=night||sat?'#fff':area?'#182c43':'#314456'
@@ -83,9 +96,22 @@ function styleMap(_,style){
 export function createMap(onClick){
  system=matchMedia('(prefers-color-scheme: dark)')
  theme=localStorage.getItem('map-theme')||'System'
+ $('streetNames').checked=localStorage.getItem('street-names')!=='off'
  const map=new maplibregl.Map({container:'map',style:null,...start,maxPitch:70,attributionControl:false,
   pixelRatio:Math.min(window.devicePixelRatio||1,3),maxTileCacheSize:90})
  map.addControl(new maplibregl.AttributionControl({compact:true}))
+ function updateNames(){
+  const visibility=$('streetNames').checked?'visible':'none'
+  for(const layer of map.getStyle()?.layers||[]){
+   if(streetLabel(layer)&&layer.layout?.visibility!==visibility)map.setLayoutProperty(layer.id,'visibility',visibility)
+  }
+ }
+ map.on('style.load',updateNames)
+ $('streetNames').onchange=()=>{
+  localStorage.setItem('street-names',$('streetNames').checked?'on':'off')
+  if(map.isStyleLoaded())updateNames()
+  else map.once('idle',updateNames)
+ }
  function redraw(){
   document.body.classList.toggle('night',dark())
   localStorage.setItem('map-theme',theme)
@@ -108,6 +134,7 @@ export function createMap(onClick){
   map.jumpTo({pitch:0,bearing:0,zoom:sat?Math.min(imageryLimit,map.getZoom()):roadZoom})
   $('buildings').checked=false
   $('angle').disabled=$('buildings').disabled=sat
+  $('streetNames').disabled=type==='Satellite'
   $('resolution').hidden=!sat||detailed
   $('credit').hidden=!sat||!detailed
   $('notice').textContent='';redraw()
