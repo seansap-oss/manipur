@@ -1,3 +1,4 @@
+import streets from './streets.js'
 const $=id=>document.getElementById(id)
 let system,theme,type='Road map'
 const dark=()=>theme==='Night'||theme==='System'&&system.matches
@@ -6,7 +7,7 @@ const imageryKey='__PUBLIC_MAPTILER_KEY__'
 const detailed=!imageryKey.startsWith('__')
 // 256px raster zoom 14 has the same ground scale as MapLibre zoom 13.
 const imageryLimit=detailed?18:13
-const streetLabel=layer=>layer.id.startsWith('highway-name-')
+const streetLabel=layer=>layer.id.startsWith('highway-name-')||layer.id==='imphal-street-names'
 function streetLayout(layer){
  const major=layer.id.endsWith('major'),path=layer.id.endsWith('path')
  const classes=['match',['get','class'],['motorway','trunk','primary','secondary','tertiary'],'major',
@@ -67,6 +68,27 @@ function styleMap(_,style){
     paint['text-halo-color']=night?'#112039':sat?'#182631':'#ffffff'
    }
   }
+ }
+ // Overview tiles omit local names. Keep a midpoint label for short or
+ // curved streets until the detailed line labels can fit along the road.
+ if(type!=='Satellite'){
+  style.sources.localStreets={type:'geojson',data:{type:'FeatureCollection',
+   features:streets.map(([name,lng,lat,angle])=>({type:'Feature',
+    properties:{name,angle},geometry:{type:'Point',coordinates:[lng,lat]}}))}}
+  const firstRoad=style.layers.findIndex(streetLabel)
+  style.layers.splice(firstRoad<0?style.layers.length:firstRoad,0,{
+   id:'imphal-street-names',source:'localStreets',type:'symbol',minzoom:12,maxzoom:16.5,
+   layout:{
+    visibility:$('streetNames').checked?'visible':'none',
+    'text-field':['get','name'],'text-font':['Noto Sans Regular'],
+    'text-size':['interpolate',['linear'],['zoom'],12,10,14,12,16,14],
+    'text-rotate':['get','angle'],'text-rotation-alignment':'map',
+    'text-pitch-alignment':'viewport','text-keep-upright':true,
+    'text-max-width':32,'text-padding':2
+   },
+   paint:{'text-color':night||sat?'#fff':'#314456',
+    'text-halo-color':night?'#112039':sat?'#182631':'#fff','text-halo-width':2}
+  })
  }
  if(!sat){
   style.sources.imphal={type:'vector',tiles:[document.location.origin+'/imphal-{x}-{y}.pbf'],

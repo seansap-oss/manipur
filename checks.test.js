@@ -2,6 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {groups,samples,matches,supports} from './catalog.js'
 import {contains} from './map.js'
+import streets from './streets.js'
+
+test('Imphal overview includes named community roads at valid map positions',()=>{
+ const names=new Set(streets.map(row=>row[0]))
+ assert.equal(names.size,streets.length)
+ for(const name of ['Thangmeiband Watham Leirak','Thangmeiband Polem Leikai Road','Ayangpalli Road'])assert(names.has(name))
+ for(const [,lng,lat,angle] of streets)assert(lng>93.8&&lng<94.1&&lat>24.7&&lat<24.95&&Math.abs(angle)<=90)
+})
 
 const results=(kind,query='')=>samples.filter(item=>matches(item,kind,null,null,query))
 test('each demo listing can be created from the directory',()=>{

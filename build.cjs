@@ -3,7 +3,7 @@ const { gunzipSync } = require('node:zlib')
 const out = 'dist'
 fs.mkdirSync(out, {recursive:true})
 for (const file of [
-  'app.js','atlas.css','catalog.js','clouds.png','directory.js','display.woff2',
+  'app.js','atlas.css','catalog.js','clouds.png','directory.js','display.woff2','streets.js',
   'earth.jpg','FONT-LICENSE.txt','globe.js','italic.woff2','map.js','market.js','style.css'
 ]) fs.copyFileSync(file, out+'/'+file)
 const lib = 'node_modules/maplibre-gl/dist/'
