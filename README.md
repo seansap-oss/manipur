@@ -1,5 +1,7 @@
 # Manipur.com
 
+The default page is the classifieds feed. Map view and Browse switch between the same listings and filters. Use /#map for the map and /#globe for the original globe. Account opens a local-only preview of saved listings and posted ads. Featured offers and trending samples are illustrative, with stock photos served from images.unsplash.com. No user accounts, popularity analytics or public advertising backend are connected.
+
 Interactive classifieds prototype starting in Imphal. Run with Node.js 22+ and npm.
 
     npm ci

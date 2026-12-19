@@ -1,4 +1,5 @@
-import {icon} from './app.js'
+import {icon,loadGlobe} from './app.js'
+import {createBrowserView} from './browse.js'
 import {groups,kinds,samples,supports,matches} from './catalog.js'
 import {createMap,contains} from './map.js'
 const $=id=>document.getElementById(id)
@@ -13,10 +14,22 @@ function append(parent,tag,text){
 }
 let saved=JSON.parse(localStorage.getItem('manipur-demo')||'[]')
 let map,markers=[],visible=[],kind='All',group,tag,choosing=false,point
+let subset=''
+function switchToFeed(){
+ restoreControls();clearSelection()
+ $('settings').hidden=true
+ document.body.classList.remove('mapping','entering')
+ document.body.classList.add('browsing')
+ $('home').hidden=true;$('atlas').hidden=true;$('feed').hidden=false
+ choosing=false
+ render()
+}
 function openMap(){
+ const fromFeed=!$('feed').hidden
+ $('feed').hidden=true;document.body.classList.remove('browsing')
  if($('atlas').hidden&&window.location.hash!=='#map')window.history.pushState(null,'','#map')
  $('home').hidden=true;$('atlas').hidden=false;document.body.classList.add('mapping')
- if(map){map.resize();return}
+ if(map){map.resize();if(fromFeed)render(true);return}
  map=createMap((coords,feature)=>{
   if(choosing)return finishPicking(coords)
   clearSelection()
@@ -31,10 +44,13 @@ function openMap(){
   box.append(button('List here →',()=>{newListing();finishPicking(coords)}))
  })
  installGestures()
- render()
+ render(fromFeed&&(kind!=='All'||!!subset||!!input.value))
 }
 function globe(){
  restoreControls()
+ document.body.classList.remove('browsing')
+ $('feed').hidden=true
+ loadGlobe()
  document.body.classList.remove('mapping','entering')
  $('home').hidden=false;$('atlas').hidden=true;choosing=false;$('notice').textContent=''
  $('settings').hidden=true;clearSelection()
@@ -65,14 +81,29 @@ function exitMap(){
  $('leave').close()
  if(window.location.hash==='#map'){
   leaving=true;window.history.back()
- }else globe()
+ }else switchToFeed()
 }
-$('brand').onclick=()=>{if(!$('atlas').hidden)exitMap()}
+$('toFeed').onclick=exitMap
+$('brand').onclick=()=>{
+ if(!$('atlas').hidden)return exitMap()
+ if(!$('home').hidden){window.history.back();return}
+ $('feedHome').click()
+}
 $('stay').onclick=()=>$('leave').close()
 $('exitMap').onclick=exitMap
 window.addEventListener('popstate',()=>{
  if(window.location.hash==='#map'){openMap();return}
- if(leaving||$('atlas').hidden){leaving=false;globe();return}
+ if(leaving){
+  leaving=false
+  if(window.location.hash==='#globe')window.history.back()
+  else switchToFeed()
+  return
+ }
+ if($('atlas').hidden){
+  if(window.location.hash==='#globe')globe()
+  else switchToFeed()
+  return
+ }
  window.history.pushState(null,'','#map')
  restoreControls()
  const dialog=document.querySelector('dialog[open]')
@@ -114,6 +145,7 @@ function show(item){
  append(box,'small',item.category+' · '+(samples.includes(item)?'Sample listing':'Only on this device'))
  append(box,'h2',item.title)
  append(box,'strong',item.tag||item.category)
+ if(item.price)append(box,'p',item.price)
  append(box,'p',item.address)
  append(box,'p',item.info)
  if(item.offer)append(box,'div','Offer · '+item.offer).className='deal'
@@ -125,6 +157,7 @@ function show(item){
   const a=append(box,'a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener'
  }
  if(item.site?.startsWith('https://'))link('Website / booking',item.site)
+ if(item.phone)link('Call seller','tel:'+item.phone)
  const coords=item.point.slice().reverse().join(',')
  link('Directions','https://www.google.com/maps/dir/?api=1&destination='+coords)
  link('Street View','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+coords)
@@ -139,6 +172,7 @@ function show(item){
 }
 function persist(){localStorage.setItem('manipur-demo',JSON.stringify(saved))}
 function select(next,section,sub){
+ subset=''
  kind=next;group=section;tag=sub;input.value=''
  $('drawer').close();render(true)
 }
@@ -170,12 +204,16 @@ $('next').onclick=()=>{
  row.scrollBy({left:row.scrollLeft+row.clientWidth>=row.scrollWidth-2?-row.scrollWidth:row.clientWidth*.8,behavior:'smooth'})
 }
 function render(fit=false){
+ visible=[...saved,...samples].filter(s=>matches(s,kind,group,tag,input.value)&&feedUI.includes(s,subset))
+ if(!$('feed').hidden){
+  feedUI.paint(visible,{kind,title:tag||group?.name||kind,query:input.value,subset,fit})
+  return
+ }
  clearSelection();$('results').replaceChildren();$('results').scrollLeft=0
  for(const [i,b] of [...$('filters').children].entries()){
   b.ariaPressed=String(filters[i]===kind)
   if(filters[i]===kind&&fit)b.scrollIntoView({block:'nearest',inline:'nearest'})
  }
- visible=[...saved,...samples].filter(s=>matches(s,kind,group,tag,input.value))
  $('summary').textContent=(tag||group?.name||(kind==='All'?'Latest':kind))+' · '+visible.length+'  ⌄'
  $('notice').textContent=visible.length?'':'No matches. Select All to reset.'
  markers.forEach(m=>m.remove());markers=[]
@@ -282,14 +320,24 @@ $('listing').onsubmit=e=>{
  e.preventDefault()
  if(!point){$('choose').click();return}
  const item={point}
- for(const key of ['title','category','tag','address','info','site'])item[key]=$(key).value.trim()
+ for(const key of ['title','category','tag','address','info','site','price','phone'])item[key]=$(key).value.trim()
  if(item.category==='Businesses'){
   item.offer=$('offer').value.trim();item.products=$('products').value.trim().replaceAll('\n','|')
  }
  saved.unshift(item);persist();$('editor').close()
  openMap();select('All');show(item)
 }
-if(window.location.hash==='#map'){
+const feedUI=createBrowserView({
+ select,button,append,
+ refresh:()=>render(),
+ view:item=>{openMap();show(item)},
+ list:()=>saved,
+ search:(q,mode='')=>{subset=mode;kind='All';group=tag=null;input.value=q;render(true)},
+ earth:()=>{window.history.pushState(null,'','#globe');globe()}
+})
+if(window.location.hash==='#map'||window.location.hash==='#globe'){
+ const isMap=window.location.hash==='#map'
  window.history.replaceState(null,'',window.location.pathname+window.location.search)
- openMap()
-}
+ if(isMap)openMap()
+ else feedUI.earth()
+}else render()

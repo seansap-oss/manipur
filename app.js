@@ -1,6 +1,11 @@
 import {startGlobe} from './globe.js'
 const $=id=>document.getElementById(id)
 const paths={
+ user:'M7 8a5 5 0 1 0 10 0 5 5 0 1 0-10 0M2 22a10 8 0 0 1 20 0',
+ list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+ screen:'M2 4h20v13H2zM12 17v4m-5 0h10',
+ food:'M4 3v7q3 4 6 0V3M7 3v18M19 3q-5 3-5 10h5M19 3v18',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0q0 5-8 12zM9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
  add:'M12 3v18M3 12h18',
  menu:'M3 5h18M3 12h18M3 19h18',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -22,7 +27,10 @@ const paths={
 }
 function icon(key){return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
-startGlobe($('earth'),$('target'))
+let started=false
+export function loadGlobe(){
+ if(!started){started=true;startGlobe($('earth'),$('target'))}
+}
 let sound
 $('audio').onclick=async()=>{
  if(!sound){

@@ -6,15 +6,40 @@
 <link rel="stylesheet" href="node_modules/maplibre-gl/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="browse.css">
 <script defer src="node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
 <script type="module" src="market.js"></script></head>
-<body>
+<body class="browsing">
 <header>
 <button id="menu" aria-label="Browse categories" title="Browse categories"><i data-icon="menu"></i></button>
 <button id="brand" aria-label="Manipur home"><svg viewBox="0 0 56 40" width="51" fill="none" stroke="currentColor" stroke-width="2"><circle cx="36" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M1 33 21 6l12 17 7-7 15 17M10 33l11-15 12 15M29 28l11-4 7 9M17 34q11-6 23 0"/></svg>Manipur<span>.com</span></button>
-<nav><button id="explore"><i data-icon="map"></i>Explore map</button><button id="post"><b>＋</b> List<span> your business</span></button></nav>
+<nav><button id="toFeed"><i data-icon="All"></i>Browse</button>
+<button id="findAd" aria-label="Search classifieds"><i data-icon="search"></i></button>
+<button id="hearts" aria-label="Saved listings"><i data-icon="Community"></i></button>
+<button id="profile" aria-label="My account"><i data-icon="user"></i></button>
+<button id="explore"><i data-icon="map"></i>Map view</button><button id="post"><b>＋</b> List<span> your business</span></button></nav>
 </header>
-<main id="home">
+<div id="feed">
+ <div id="bulletin"><span id="news"></span><button id="newsPause" aria-label="Pause updates">Ⅱ</button></div>
+ <div id="page">
+  <form hidden id="findForm"><input type="search" placeholder="Search shops, jobs, offers…" aria-label="Search classifieds"><button>Search</button></form>
+  <section id="spotlight" aria-label="Featured offers">
+   <div id="banner"></div>
+   <div id="heroControls"><div id="dots"></div><button id="pause" aria-label="Pause slideshow">Ⅱ</button><button id="prevOffer" aria-label="Previous offer">‹</button><button id="nextOffer" aria-label="Next offer">›</button></div>
+  </section>
+  <div class="heading"><h2>Browse categories</h2><button id="directory">See all categories →</button></div>
+  <div id="shortcuts"></div>
+  <div class="heading"><div><small>MANIPUR · DEMO LISTINGS</small><h2 id="feedTitle">Featured local offers</h2></div>
+  <div id="layout"><button id="grid" aria-label="Grid view"><i data-icon="All"></i></button><button id="rows" aria-label="List view"><i data-icon="list"></i></button></div></div>
+  <div id="cards"></div>
+ </div>
+ <nav id="feedNav" aria-label="Classifieds navigation">
+ <button id="feedHome"><i data-icon="Rentals"></i>Home</button><button id="feedCats"><i data-icon="All"></i>Categories</button>
+ <button id="feedPost"><i data-icon="add"></i>Post ad</button><button id="feedSaved"><i data-icon="Community"></i>Saved</button><button id="me"><i data-icon="user"></i>Account</button>
+ </nav>
+</div>
+<dialog id="preview"></dialog>
+<main id="home" hidden>
 <canvas id="stars"></canvas>
 <div id="world"><canvas id="earth" aria-label="Globe centred on northeast India. Drag to rotate."></canvas>
 <button id="target" aria-label="Explore Manipur"><span>Manipur</span><em></em></button></div>
@@ -66,8 +91,8 @@
  <button id="viewMap"><i data-icon="layers"></i>Layers</button>
 </nav>
 </section>
-<dialog id="leave"><h2>Leave the map?</h2><p>Return to the globe or keep exploring Imphal.</p>
- <button id="stay" class="primary">Stay on map</button> <button id="exitMap">Return to globe</button>
+<dialog id="leave"><h2>Leave the map?</h2><p>Browse the listings or keep exploring Imphal.</p>
+ <button id="stay" class="primary">Stay on map</button> <button id="exitMap">Browse listings</button>
 </dialog>
 <dialog id="drawer">
  <button class="close" aria-label="Close categories">×</button>
@@ -84,6 +109,8 @@
 <label>Address and floor<input id="address" required maxlength="100" placeholder="Thangal Bazaar, 1st floor"></label>
 <button type="button" id="choose">Choose location on map →</button>
 <label>Details and contact information<textarea id="info" required maxlength="350" rows="3"></textarea></label>
+<label>Price or salary (optional)<input id="price" maxlength="36" placeholder="₹6,500/month"></label>
+<label>Seller phone (optional)<input id="phone" type="tel" maxlength="16" pattern="[+]?[0-9]{7,15}" placeholder="Include country code, digits only"></label>
 <label>Website or booking link (optional)<input id="site" type="url" placeholder="https://" pattern="https://.+" maxlength="300"></label>
 <div id="shop"><label>Offer (optional)<input id="offer" maxlength="65" placeholder="Free biscuit with coffee"></label>
 <label>Products or services (one per line)<textarea id="products" maxlength="600" placeholder="Garden room ₹2,400/night"></textarea></label></div>
